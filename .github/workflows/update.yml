@@ -1,0 +1,35 @@
+name: Atualizar Playlist Pluto TV
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # Roda a cada 6 horas
+  workflow_dispatch: # Cria um botão para rodar manualmente
+
+permissions:
+  contents: write # Permissão para salvar os arquivos
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código do repositório
+        uses: actions/checkout@v3
+
+      - name: Configurar o Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Instalar as bibliotecas necessárias
+        run: pip install requests
+
+      - name: Rodar o script gerador
+        run: python generate_playlists.py
+
+      - name: Salvar o arquivo novo (Commit)
+        run: |
+          git config --local user.name "Robo Vortex"
+          git config --local user.email "robo@vortex.com"
+          git add playlists/
+          git diff --staged --quiet || git commit -m "🤖 Atualizando playlist automaticamente"
+          git push
